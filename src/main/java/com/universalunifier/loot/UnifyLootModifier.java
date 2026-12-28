@@ -3,6 +3,7 @@ package com.universalunifier.loot;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.universalunifier.config.UnifierConfig;
+import com.universalunifier.debug.UnifierLog;
 import com.universalunifier.unification.UnificationRuntime;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,6 +40,12 @@ public final class UnifyLootModifier extends LootModifier {
             if (unified != stack) {
                 generatedLoot.set(i, unified);
                 converted++;
+                Identifier from = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                Identifier to = BuiltInRegistries.ITEM.getKey(unified.getItem());
+                UnifierLog.info("Converted loot drop {} -> {}", from, to);
+            } else if (config.simulationMode() && isDuplicateDrop(stack)) {
+                Identifier from = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                UnifierLog.info("Simulation: would convert loot drop {} -> {}", from, UnificationRuntime.canonicalOf(from.toString()));
             }
         }
         if (converted > 0) {
@@ -67,6 +74,14 @@ public final class UnifyLootModifier extends LootModifier {
             return stack;
         }
         return stack.transmuteCopy(item);
+    }
+
+    private static boolean isDuplicateDrop(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return id != null && UnificationRuntime.isDuplicate(id.toString());
     }
 
     @Override
