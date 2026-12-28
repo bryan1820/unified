@@ -72,9 +72,11 @@ public final class RecipeUnifier {
                 JsonElement next = result.changed() ? result.json() : json;
                 if (result.changed()) {
                     rewritten.add(id.toString());
-                    UnifierLog.info("Updated recipe: {}", id);
                     if (config.mutating()) {
+                        UnifierLog.info("Updated recipe: {}", id);
                         entry.setValue(next);
+                    } else {
+                        UnifierLog.info("Simulation: would update recipe {} -> {}", id, next);
                     }
                 }
                 if (config.removeDuplicateRecipes() && next.isJsonObject()) {

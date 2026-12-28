@@ -61,7 +61,11 @@ public record UnifyOresBiomeModifier() implements BiomeModifier {
                     if (decision == Decision.REMOVE_DUPLICATE) {
                         if (!neutralized.contains(featureId)) {
                             neutralized.add(featureId);
-                            UnifierLog.info("Disabled duplicate worldgen feature: {}", featureId);
+                            if (config.mutating()) {
+                                UnifierLog.info("Disabled duplicate worldgen feature: {}", featureId);
+                            } else {
+                                UnifierLog.info("Simulation: would disable duplicate worldgen feature: {}", featureId);
+                            }
                         }
                         return config.mutating();
                     }

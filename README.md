@@ -24,6 +24,8 @@ Lancement de développement :
 ./gradlew runServer
 ```
 
+Les runs de développement chargent aussi le mod fixture `dupemod` (`src/fixture`), qui ajoute un second namespace cuivre. Il n'est pas inclus dans le jar publié. Create, Mekanism et Thermal n'ont pas de version officielle NeoForge 26.1.2 vérifiée ici.
+
 ## Configuration
 
 Les fichiers sont créés sous `config/universalunifier/` :

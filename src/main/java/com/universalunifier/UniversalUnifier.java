@@ -13,6 +13,7 @@ import com.universalunifier.tags.GeneratedPack;
 import com.universalunifier.unification.UnificationRuntime;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.resource.VanillaServerListeners;
 
@@ -81,6 +83,10 @@ public class UniversalUnifier {
         if (config.debug()) {
             UnifierLog.debug("Tags mis à jour, {} groupe(s)", UnificationRuntime.state().groups().size());
         }
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            dumpLoadedRecipes(server);
+        }
     }
 
     private void onServerStopped(ServerStoppedEvent event) {
@@ -93,6 +99,49 @@ public class UniversalUnifier {
         if (config.logStartupReport()) {
             UnifierLog.info("{}", UnificationRuntime.state().report());
         }
+        dumpLoadedRecipes(event.getServer());
+    }
+
+    private void dumpLoadedRecipes(MinecraftServer server) {
+        for (String recipeId : UnificationRuntime.state().rewrittenRecipes()) {
+            var key = net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.RECIPE,
+                    Identifier.parse(recipeId)
+            );
+            var holder = server.getRecipeManager().byKey(key);
+            if (holder.isEmpty()) {
+                UnifierLog.info("Loaded recipe {} : absent after unification", recipeId);
+                continue;
+            }
+            var recipe = holder.get().value();
+            String ingredients = recipe.placementInfo().ingredients().stream()
+                    .flatMap(ingredient -> ingredient.items())
+                    .map(item -> BuiltInRegistries.ITEM.getKey(item.value()))
+                    .map(id -> id == null ? "?" : id.toString())
+                    .distinct()
+                    .reduce((left, right) -> left + ", " + right)
+                    .orElse("");
+            String result = describeResult(recipe);
+            UnifierLog.info("Loaded recipe {} ingredients=[{}] result={}", recipeId, ingredients, result);
+        }
+    }
+
+    private static String describeResult(net.minecraft.world.item.crafting.Recipe<?> recipe) {
+        try {
+            if (recipe instanceof net.minecraft.world.item.crafting.SingleItemRecipe cooking) {
+                var stack = cooking.assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(net.minecraft.world.item.ItemStack.EMPTY));
+                Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                return id == null ? "?" : id.toString();
+            }
+            if (recipe instanceof net.minecraft.world.item.crafting.ShapelessRecipe shapeless && shapeless.result() != null) {
+                var stack = shapeless.result().create();
+                Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                return id == null ? "?" : id.toString();
+            }
+        } catch (RuntimeException ex) {
+            return "unavailable (" + ex.getMessage() + ")";
+        }
+        return recipe.getClass().getSimpleName();
     }
 
     private void onLootTableLoad(LootTableLoadEvent event) {

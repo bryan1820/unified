@@ -35,7 +35,8 @@ public final class UnifierCommands {
 
     private static int reload(CommandSourceStack source) {
         MinecraftServer server = source.getServer();
-        source.sendSuccess(() -> Component.literal("[UniversalUnifier] Rechargement de la config et des ressources..."), true);
+        source.sendSuccess(() -> Component.translatable("commands.unifier.reload"), true);
+        UnifierLog.info("Command /unifier reload");
         server.reloadResources(server.getPackRepository().getSelectedIds()).exceptionally(error -> {
             UnifierLog.error("Reload failed", error);
             return null;
@@ -51,13 +52,14 @@ public final class UnifierCommands {
                 .withWorldgen(previous.neutralizedFeatures(), previous.mixedFeaturesKept())
                 .withLoot(previous.lootRewrites()));
         UnificationRuntime.State state = UnificationRuntime.state();
-        source.sendSuccess(() -> Component.literal("[UniversalUnifier] Scan : " + state.groups().size() + " groupe(s), " + state.replacements().size() + " remplacement(s)."), false);
+        source.sendSuccess(() -> Component.translatable("commands.unifier.scan", state.groups().size(), state.replacements().size()), false);
+        UnifierLog.info("Command /unifier scan groups={} replacements={}", state.groups().size(), state.replacements().size());
         return state.groups().size();
     }
 
     private static int report(CommandSourceStack source) {
         String report = UnificationRuntime.state().report();
-        UnifierLog.info("{}", report);
+        UnifierLog.info("Command /unifier report\n{}", report);
         for (String line : report.split("\n")) {
             source.sendSuccess(() -> Component.literal(line), false);
         }
@@ -67,7 +69,8 @@ public final class UnifierCommands {
     private static int list(CommandSourceStack source, String resource) {
         UnificationRuntime.State state = UnificationRuntime.state();
         if (state.groups().isEmpty()) {
-            source.sendSuccess(() -> Component.literal("[UniversalUnifier] Aucun groupe. Lancez /unifier scan après un chargement de monde."), false);
+            source.sendSuccess(() -> Component.translatable("commands.unifier.list.empty"), false);
+            UnifierLog.info("Command /unifier list{} -> empty", resource == null ? "" : " " + resource);
             return 0;
         }
         int shown = 0;
@@ -76,10 +79,13 @@ public final class UnifierCommands {
                 continue;
             }
             shown++;
-            source.sendSuccess(() -> Component.literal(group.key() + " -> " + group.canonicalItem() + " " + group.members()), false);
+            String line = group.key() + " -> " + group.canonicalItem() + " " + group.members();
+            source.sendSuccess(() -> Component.literal(line), false);
+            UnifierLog.info("Command /unifier list{} : {}", resource == null ? "" : " " + resource, line);
         }
         if (shown == 0) {
-            source.sendSuccess(() -> Component.literal("[UniversalUnifier] Aucune ressource nommée " + resource), false);
+            source.sendSuccess(() -> Component.translatable("commands.unifier.list.missing", resource), false);
+            UnifierLog.info("Command /unifier list {} -> missing", resource);
         }
         return shown;
     }
@@ -87,17 +93,21 @@ public final class UnifierCommands {
     private static int simulate(CommandSourceStack source) {
         boolean next = !UnificationRuntime.simulationForced();
         UnificationRuntime.setSimulationForced(next);
-        source.sendSuccess(() -> Component.literal("[UniversalUnifier] Simulation " + (next ? "activée" : "désactivée") + ". Rechargement des ressources pour recalculer sans appliquer."), true);
-        UnifierLog.info("Simulation forced={}", next);
+        if (next) {
+            GeneratedPack.writeEmptyPack();
+        }
+        source.sendSuccess(() -> Component.translatable(next ? "commands.unifier.simulate.on" : "commands.unifier.simulate.off"), true);
+        UnifierLog.info("Command /unifier simulate forced={}", next);
         reload(source);
         return 1;
     }
 
     private static int debug(CommandSourceStack source) {
         UnificationRuntime.setDebugForced(true);
-        source.sendSuccess(() -> Component.literal("[UniversalUnifier] Debug activé pour cette session."), false);
-        UnifierLog.info("Debug enabled");
+        source.sendSuccess(() -> Component.translatable("commands.unifier.debug"), false);
+        UnifierLog.info("Command /unifier debug");
         UnifierLog.info("Generated pack: {}", GeneratedPack.root());
+        UnifierLog.info("{}", UnificationRuntime.state().report());
         return 1;
     }
 }

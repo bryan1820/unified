@@ -198,8 +198,8 @@ public final class UnifierConfig {
                     "Si une liste n'est pas vide, seuls ces éléments participent à l'unification.",
                     "Laisser vide pour autoriser tout ce qui n'est pas blacklisté."
             ).push("whitelist");
-            resources = builder.defineListAllowEmpty("resources", List.of(), () -> "copper", o -> o instanceof String);
-            mods = builder.defineListAllowEmpty("mods", List.of(), () -> "create", o -> o instanceof String);
+            resources = builder.comment("Matériaux autorisés. Exemple : \"copper\".").defineListAllowEmpty("resources", List.of(), () -> "copper", o -> o instanceof String);
+            mods = builder.comment("Mods autorisés. Minecraft reste toujours candidat. Exemple : \"create\".").defineListAllowEmpty("mods", List.of(), () -> "create", o -> o instanceof String);
             builder.pop();
         }
     }

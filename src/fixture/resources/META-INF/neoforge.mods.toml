@@ -1,0 +1,24 @@
+license="MIT"
+
+[[mods]]
+modId="dupemod"
+version="1.0.0"
+displayName="Duplicate Copper Fixture"
+authors="Universal Ore Unifier"
+description='''
+Fixture de développement : second namespace cuivre pour tester l'unification.
+'''
+
+[[dependencies.dupemod]]
+modId="neoforge"
+type="required"
+versionRange="[26.1.2.130,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.dupemod]]
+modId="minecraft"
+type="required"
+versionRange="[26.1.2]"
+ordering="NONE"
+side="BOTH"

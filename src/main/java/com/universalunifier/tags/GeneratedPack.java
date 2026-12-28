@@ -33,6 +33,15 @@ import java.util.stream.Stream;
  */
 public final class GeneratedPack {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final String PACK_META = """
+            {
+              "pack": {
+                "description": "Universal Ore Unifier generated tags",
+                "min_format": [101, 1],
+                "max_format": [101, 1]
+              }
+            }
+            """;
 
     private GeneratedPack() {}
 
@@ -43,30 +52,14 @@ public final class GeneratedPack {
     public static void write(UnificationRuntime.State state, UnifierConfig.Snapshot config) {
         if (!config.mutating()) {
             UnifierLog.info("Simulation mode: generated tag pack not written");
+            writeEmptyPack();
             return;
         }
         Path root = root();
         try {
-            if (Files.exists(root)) {
-                try (Stream<Path> walk = Files.walk(root)) {
-                    walk.sorted(Comparator.reverseOrder()).forEach(path -> {
-                        try {
-                            Files.deleteIfExists(path);
-                        } catch (IOException ignored) {
-                        }
-                    });
-                }
-            }
+            clearExistingPack();
             Files.createDirectories(root);
-            Files.writeString(root.resolve("pack.mcmeta"), """
-                    {
-                      "pack": {
-                        "description": "Universal Ore Unifier generated tags",
-                        "min_format": [101, 1],
-                        "max_format": [101, 1]
-                      }
-                    }
-                    """, StandardCharsets.UTF_8);
+            Files.writeString(root.resolve("pack.mcmeta"), PACK_META, StandardCharsets.UTF_8);
 
             if (config.enrichTags()) {
                 for (UnificationRuntime.Group group : state.groups()) {
@@ -81,6 +74,32 @@ public final class GeneratedPack {
             }
         } catch (IOException ex) {
             UnifierLog.error("Failed to write generated datapack", ex);
+        }
+    }
+
+    public static void writeEmptyPack() {
+        try {
+            clearExistingPack();
+            Files.createDirectories(root());
+            Files.writeString(root().resolve("pack.mcmeta"), PACK_META, StandardCharsets.UTF_8);
+        } catch (IOException ex) {
+            UnifierLog.error("Failed to clear generated datapack", ex);
+        }
+    }
+
+    private static void clearExistingPack() {
+        Path root = root();
+        if (!Files.exists(root)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(root)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException ignored) {
+                }
+            });
+        } catch (IOException ignored) {
         }
     }
 

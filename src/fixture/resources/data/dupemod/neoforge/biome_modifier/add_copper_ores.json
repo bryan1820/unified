@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "dupemod:ore_copper_sole",
+    "dupemod:ore_copper_mixed"
+  ],
+  "step": "underground_ores"
+}

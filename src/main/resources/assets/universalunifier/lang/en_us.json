@@ -1,3 +1,10 @@
 {
-  "universalunifier.configuration.title": "Universal Ore Unifier"
+  "universalunifier.configuration.title": "Universal Ore Unifier",
+  "commands.unifier.reload": "[UniversalUnifier] Reloading config and resources...",
+  "commands.unifier.scan": "[UniversalUnifier] Scan: %s group(s), %s replacement(s).",
+  "commands.unifier.list.empty": "[UniversalUnifier] No groups. Run /unifier scan after a world load.",
+  "commands.unifier.list.missing": "[UniversalUnifier] No resource named %s",
+  "commands.unifier.simulate.on": "[UniversalUnifier] Simulation enabled. Reloading resources to recompute without applying.",
+  "commands.unifier.simulate.off": "[UniversalUnifier] Simulation disabled. Reloading resources to apply unification.",
+  "commands.unifier.debug": "[UniversalUnifier] Debug enabled for this session."
 }

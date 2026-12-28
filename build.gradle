@@ -19,8 +19,13 @@ base {
 // Mojang fournit Java 25 aux joueurs en 26.1.2.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+sourceSets {
+    fixture {}
+}
+
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo sourceSets.fixture
 
     runs {
         client {
@@ -51,6 +56,10 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+        }
+        // Fixture de développement : second namespace pour exercer l'unification. Hors jar publié.
+        dupemod {
+            sourceSet(sourceSets.fixture)
         }
     }
 }
