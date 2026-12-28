@@ -1,0 +1,25 @@
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Universal Ore Unifier"
+description='''
+Unifie les ressources identiques ajoutées par plusieurs mods (minerais, lingots, poudres, plaques, etc.)
+à partir des tags, sans dépendance obligatoire à un mod de contenu, JEI ou REI.
+'''
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
