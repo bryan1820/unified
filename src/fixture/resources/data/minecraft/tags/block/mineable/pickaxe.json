@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "dupemod:copper_ore",
+    "dupemod:deepslate_copper_ore",
+    "dupemod:copper_ore_mixed"
+  ]
+}
