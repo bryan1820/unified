@@ -12,9 +12,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class ModRegistries {
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
-            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, UniversalUnifier.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, UniversalUnifier.NAMESPACE);
     public static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIERS =
-            DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, UniversalUnifier.MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, UniversalUnifier.NAMESPACE);
 
     static {
         LOOT_MODIFIERS.register("unify_duplicates", () -> UnifyLootModifier.CODEC);

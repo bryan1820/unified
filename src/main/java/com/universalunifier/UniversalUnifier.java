@@ -34,7 +34,8 @@ import net.neoforged.neoforge.resource.VanillaServerListeners;
 
 @Mod(UniversalUnifier.MOD_ID)
 public class UniversalUnifier {
-    public static final String MOD_ID = "universalunifier";
+    public static final String MOD_ID = "universal_unifier";
+    public static final String NAMESPACE = "universalunifier";
 
     public UniversalUnifier(IEventBus modBus, ModContainer container) {
         ModRegistries.register(modBus);

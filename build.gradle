@@ -13,7 +13,7 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = 'universalunifier'
 }
 
 // Mojang fournit Java 25 aux joueurs en 26.1.2.

@@ -17,7 +17,7 @@ import java.util.concurrent.Executor;
  */
 public final class UnifierReloadListener extends ContextAwareReloadListener {
     public static final UnifierReloadListener INSTANCE = new UnifierReloadListener();
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(UniversalUnifier.MOD_ID, "detect_resources");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(UniversalUnifier.NAMESPACE, "detect_resources");
 
     private UnifierReloadListener() {}
 
